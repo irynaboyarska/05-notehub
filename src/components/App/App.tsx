@@ -1,12 +1,7 @@
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import NoteList from "../NoteList/NoteList";
 import css from "./App.module.css";
-import { createNote, deleteNote, fetchNotes } from "../../services/noteService";
+import { fetchNotes } from "../../services/noteService";
 import { useEffect, useState } from "react";
 import Pagination from "../Pagination/Pagination";
 import { SearchBox } from "../SearchBox/SearchBox";
@@ -37,23 +32,6 @@ const App = () => {
     300,
   );
 
-  const queryClient = useQueryClient();
-  const createMutation = useMutation({
-    mutationFn: createNote,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notes"] });
-      setIsModalOpen(false);
-      setPage(1);
-    },
-  });
-
-  const deleteMutation = useMutation({
-    mutationFn: deleteNote,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notes"] });
-    },
-  });
-
   useEffect(() => {
     if (data?.notes.length === 0) {
       toast("No notes found for your request.");
@@ -82,17 +60,10 @@ const App = () => {
       </header>
       {isLoading && <Loader />}
       {isError && <ErrorMessage />}
-      {notes.length > 0 && (
-        <NoteList notes={notes} onDelete={(id) => deleteMutation.mutate(id)} />
-      )}
+      {notes.length > 0 && <NoteList notes={notes} />}
       {isModalOpen && (
         <Modal onClose={() => setIsModalOpen(false)}>
-          <NoteForm
-            onCancel={() => setIsModalOpen(false)}
-            onSubmit={(values) => {
-              createMutation.mutate(values);
-            }}
-          />
+          <NoteForm onCancel={() => setIsModalOpen(false)} />
         </Modal>
       )}
     </div>

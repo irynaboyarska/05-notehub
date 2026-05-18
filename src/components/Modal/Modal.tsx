@@ -15,6 +15,8 @@ export const Modal = ({ onClose, children }: ModalProps) => {
   };
 
   useEffect(() => {
+    document.body.style.overflow = "hidden";
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         onClose();
