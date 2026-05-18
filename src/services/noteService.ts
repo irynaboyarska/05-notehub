@@ -40,3 +40,13 @@ export const createNote = async (note: CreateNoteRequest): Promise<Note> => {
 
   return response.data;
 };
+
+export const deleteNote = async(id: string): Promise<Note> => {
+    const response = await axios.delete<Note>(`https://notehub-public.goit.study/api/notes/${id}`, {
+        headers: {
+            Authorization: `Bearer ${import.meta.env.VITE_NOTEHUB_TOKEN}`,
+        }
+    })
+
+    return response.data
+}

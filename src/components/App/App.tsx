@@ -6,13 +6,16 @@ import {
 } from "@tanstack/react-query";
 import NoteList from "../NoteList/NoteList";
 import css from "./App.module.css";
-import { createNote, fetchNotes } from "../../services/noteService";
-import { useState } from "react";
+import { createNote, deleteNote, fetchNotes } from "../../services/noteService";
+import { useEffect, useState } from "react";
 import Pagination from "../Pagination/Pagination";
 import { SearchBox } from "../SearchBox/SearchBox";
 import { useDebouncedCallback } from "use-debounce";
 import { Modal } from "../Modal/Modal";
 import { NoteForm } from "../NoteForm/NoteForm";
+import Loader from "../Loader/Loader";
+import ErrorMessage from "../ErrorMessage/ErrorMessage";
+import toast, { Toaster } from "react-hot-toast";
 
 const App = () => {
   const [search, setSearch] = useState("");
@@ -44,11 +47,25 @@ const App = () => {
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: deleteNote,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["notes"] });
+    },
+  });
+
+  useEffect(() => {
+    if (data?.notes.length === 0) {
+      toast("No notes found for your request.");
+    }
+  });
+
   const notes = data?.notes ?? [];
   const totalPages = data?.totalPages ?? 0;
 
   return (
     <div className={css.app}>
+      <Toaster />
       <header className={css.toolbar}>
         <SearchBox inputValue={search} onChange={handleChange} />
         {totalPages > 1 && (
@@ -58,15 +75,16 @@ const App = () => {
             onPageChange={setPage}
           />
         )}
-        {
-          <button className={css.button} onClick={() => setIsModalOpen(true)}>
-            Create note +
-          </button>
-        }
+
+        <button className={css.button} onClick={() => setIsModalOpen(true)}>
+          Create note +
+        </button>
       </header>
-      {isLoading && <p>Loading...</p>}
-      {isError && <p>Some error</p>}
-      {notes.length > 0 && <NoteList notes={notes} />}
+      {isLoading && <Loader />}
+      {isError && <ErrorMessage />}
+      {notes.length > 0 && (
+        <NoteList notes={notes} onDelete={(id) => deleteMutation.mutate(id)} />
+      )}
       {isModalOpen && (
         <Modal onClose={() => setIsModalOpen(false)}>
           <NoteForm

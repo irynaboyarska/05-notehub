@@ -2,9 +2,9 @@ export interface Note{
     id: string,
     title: string,
     content:string,
-    createdAt: string
+    createdAt: string,
     updatedAt: string,
-    tag: string,
+    tag: NoteTag,
 }
 
 export type NoteTag =
